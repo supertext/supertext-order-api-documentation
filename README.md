@@ -502,20 +502,101 @@ curl -u "$EMAIL:$KEY" -OJ \
 
 ### Provide feedback / reject an order
 
-Send a rating and/or comments, or reject a delivered order.
+Send a rating, comments and/or a post-editing request for a delivered order.
 
 ```
 POST /api/v1/order/feedback
 ```
 
+> **Access.** Only orders that belong to your account — anything else is
+> **`403 Forbidden`**, and nothing is stored.
+
+**Body**
+
 ```json
 {
-  "OrderId": 168110,
-  "PostEditing": "true",
-  "Rating": 4,
-  "Comments": [ { "Comment": "Please keep the product name untranslated." } ]
+  "OrderId": 760832,
+  "Rating": 1,
+  "PostEditing": false,
+  "Comments": [
+    {
+      "Comment": "Great work, one term to fix.",
+      "Title": "Terminology",
+      "DateTime": "2026-11-12T17:15:00",
+      "Files": [ { "Id": 987 } ]
+    }
+  ],
+  "Files": []
 }
 ```
+
+| Field | Type | Required | Notes |
+|-------|------|----------|-------|
+| `OrderId` | long | **yes** | The order the feedback belongs to. |
+| `Rating` | long | see below | `-1` means *no rating*. Only a value above `-1` is stored. |
+| `PostEditing` | bool | no | `true` flags the order as needing post-editing; `false` records nothing. |
+| `Comments` | `FeedbackComment[]` | in practice **yes** | See the gotcha below. |
+| `Files` | `File[]` | no | Exists on the type but is **never read**. Attach files per comment instead. |
+
+**`FeedbackComment`**
+
+| Field | Type | Required | Notes |
+|-------|------|----------|-------|
+| `Comment` | string | **yes** | An entry whose comment is empty or whitespace is skipped silently — no comment, no file attachment. |
+| `Title` | string | no | Free text, e.g. `"Terminology"`. |
+| `DateTime` | date-time | no | |
+| `Id` | long? | no | `null` for a new comment. |
+| `OrderId` | long | no | Defaults to the feedback's `OrderId` when `0` or omitted. |
+| `PersonId` | long | no | **Ignored** — always overwritten with the authenticated caller. |
+| `Files` | `File[]` | no | Only `Id` is read. The files are attached to the **order**, not to the comment. |
+
+> **Omitting `Rating` stores a rating of `0`.** The field is a plain number with no unset
+> state, so a missing `Rating` arrives as `0` and is written as a real rating. Send
+> **`-1`** when you only want to leave a comment.
+
+> **`Comments` has to be there.** Omitting it — or sending `null` — fails with a **`500`**:
+> the notification step reads the last comment without handling the missing case. Send
+> `"Comments": []` when you have nothing to say.
+
+The rating the Supertext web interface offers is three-valued: **`1`** (bad), **`3`**
+(good) and **`5`** (super). The API stores any number above `-1` without validating it, so
+stay on those three if your rating should line up with what customers and project managers
+see.
+
+Only the **last** comment of the array goes into the notification e-mail Supertext sends.
+The others are stored on the order, but nobody is alerted about them — put the message
+that matters last, or send one comment at a time.
+
+**Responses**
+
+| Status | Meaning |
+|--------|---------|
+| `202 Accepted` | Feedback received and stored. |
+| `400 Bad Request` | No body, or a body that could not be parsed. |
+| `401 Unauthorized` | Credentials rejected. |
+| `403 Forbidden` | The order is not one of yours. Nothing is stored. |
+
+```bash
+curl -u "$EMAIL:$KEY" \
+  -H "Content-Type: application/json; charset=UTF-8" \
+  -X POST https://staging.supertext.com/api/v1/order/feedback \
+  -d '{
+    "OrderId": 760832,
+    "Rating": -1,
+    "PostEditing": false,
+    "Comments": [ { "Comment": "Please keep the product name untranslated." } ]
+  }'
+```
+
+**Reading it back**
+
+```
+GET /api/v1/order/feedback/{orderId}
+GET /api/v1/order/feedback/{orderId}/rating
+```
+
+The first returns the comments you left on the order (add `?raw` for the unprocessed
+text), the second your rating — or `204 No Content` when none was set.
 
 ---
 

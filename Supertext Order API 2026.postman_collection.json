@@ -293,15 +293,15 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"OrderId\":168110,\n  \"PostEditing\":\"true\",\n  \"Rating\":4,\n  \"Comments\":\n  [\n    {\n      \"Comment\":\"Background to the text\"\n     }\n   ]\n}\n"
+          "raw": "{\n  \"OrderId\": 760832,\n  \"Rating\": 1,\n  \"PostEditing\": false,\n  \"Comments\": [\n    {\n      \"Comment\": \"Great work, one term to fix.\",\n      \"Title\": \"Terminology\"\n    }\n  ],\n  \"Files\": []\n}\n"
         },
         "url": {
-          "raw": "https://staging.supertext.ch/api/v1/order/feedback",
+          "raw": "https://staging.supertext.com/api/v1/order/feedback",
           "protocol": "https",
           "host": [
             "staging",
             "supertext",
-            "ch"
+            "com"
           ],
           "path": [
             "api",

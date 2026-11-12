@@ -280,6 +280,7 @@
       "post": {
         "tags": ["Orders"],
         "summary": "Provide feedback / reject an order",
+        "description": "Send a rating, comments and/or a post-editing request for a delivered order. Only orders that belong to your account; anything else is 403 and nothing is stored.",
         "operationId": "provideFeedback",
         "requestBody": {
           "required": true,
@@ -287,17 +288,27 @@
             "application/json": {
               "schema": { "$ref": "#/components/schemas/FeedbackRequest" },
               "example": {
-                "OrderId": 168110,
-                "PostEditing": "true",
-                "Rating": 4,
-                "Comments": [ { "Comment": "Please keep the product name untranslated." } ]
+                "OrderId": 760832,
+                "Rating": 1,
+                "PostEditing": false,
+                "Comments": [
+                  {
+                    "Comment": "Great work, one term to fix.",
+                    "Title": "Terminology",
+                    "DateTime": "2026-11-12T17:15:00",
+                    "Files": [ { "Id": 987 } ]
+                  }
+                ],
+                "Files": []
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Feedback recorded." },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "202": { "description": "Feedback received and stored." },
+          "400": { "description": "No body, or a body that could not be parsed." },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "description": "The order is not one of yours. Nothing is stored." }
         }
       }
     },
@@ -533,17 +544,44 @@
       },
       "FeedbackRequest": {
         "type": "object",
-        "required": ["OrderId"],
+        "required": ["OrderId", "Comments"],
+        "description": "Comments must be present - omitting it (or sending null) fails with a 500. Send [] when there is nothing to say.",
         "properties": {
-          "OrderId": { "type": "integer", "example": 168110 },
-          "PostEditing": { "type": "string", "example": "true" },
-          "Rating": { "type": "integer", "minimum": 1, "maximum": 5, "example": 4 },
+          "OrderId": { "type": "integer", "format": "int64", "example": 760832 },
+          "Rating": {
+            "type": "integer",
+            "format": "int64",
+            "default": -1,
+            "description": "-1 means no rating; only values above -1 are stored. Omitting the field stores a rating of 0. The Supertext web interface offers 1 (bad), 3 (good) and 5 (super); the API does not validate the range.",
+            "example": 1
+          },
+          "PostEditing": { "type": "boolean", "description": "true flags the order as needing post-editing; false records nothing.", "example": false },
           "Comments": {
             "type": "array",
-            "items": {
-              "type": "object",
-              "properties": { "Comment": { "type": "string" } }
-            }
+            "description": "Entries whose Comment is empty or whitespace are skipped silently. Only the last entry goes into the notification e-mail.",
+            "items": { "$ref": "#/components/schemas/FeedbackComment" }
+          },
+          "Files": {
+            "type": "array",
+            "description": "Present on the type but never read - attach files per comment instead.",
+            "items": { "$ref": "#/components/schemas/FileRef" }
+          }
+        }
+      },
+      "FeedbackComment": {
+        "type": "object",
+        "required": ["Comment"],
+        "properties": {
+          "Comment": { "type": "string", "description": "Empty or whitespace drops the whole entry, attached files included.", "example": "Great work, one term to fix." },
+          "Title": { "type": "string", "nullable": true, "example": "Terminology" },
+          "DateTime": { "type": "string", "format": "date-time", "example": "2026-11-12T17:15:00" },
+          "Id": { "type": "integer", "format": "int64", "nullable": true, "description": "null for a new comment." },
+          "OrderId": { "type": "integer", "format": "int64", "description": "Defaults to the feedback's OrderId when 0 or omitted.", "example": 0 },
+          "PersonId": { "type": "integer", "format": "int64", "description": "Ignored - always overwritten with the authenticated caller.", "example": 0 },
+          "Files": {
+            "type": "array",
+            "description": "Only Id is read. The files are attached to the order, not to the comment.",
+            "items": { "$ref": "#/components/schemas/FileRef" }
           }
         }
       },
