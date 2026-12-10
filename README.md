@@ -306,6 +306,7 @@ confirmation email.
 | `Currency` | string | – | e.g. `"chf"`. |
 | `Deadline` | string | – | ISO-8601 desired deadline. |
 | `Referrer` | string | – | Free-text source of the order. |
+| `SecurityLevelId` | int | – | Confidentiality of the content — see [Security level](#security-level-securitylevelid). Leave it out if you don't use security levels. |
 | `SystemName`, `SystemVersion`, `ComponentName`, `ComponentVersion` | string | – | Integration identification (recommended). |
 
 ```bash
@@ -349,6 +350,26 @@ material. Each entry has a `Url` and an optional `Comment`.
   }
 ]
 ```
+
+#### Security level (`SecurityLevelId`)
+
+If your account uses security levels, state the confidentiality of the content on the
+order:
+
+```json
+"SecurityLevelId": 3
+```
+
+| Id | Level |
+|----|-------|
+| 1 | Public |
+| 2 | Internal |
+| 3 | Confidential |
+| 4 | Strict |
+
+**If you don't use security levels, leave the field out entirely.** An omitted
+`SecurityLevelId` means the order has no security level at all — it does not default to
+Public (1).
 
 ---
 
