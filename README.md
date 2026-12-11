@@ -303,6 +303,7 @@ confirmation email.
 | `ReferenceData` | string | – | Opaque correlation string, echoed back in the callback. |
 | `Links` | array | – | Reference links that give the translator context (not translated). See [Reference links](#reference-links-links). |
 | `AdditionalInformation` | string | – | Free-text instructions for the translator. |
+| `TextTypeId` | int | – | The kind of text being translated — see [`TextTypeId`](#texttypeid). Defaults to `10` (Website). |
 | `Currency` | string | – | e.g. `"chf"`. |
 | `Deadline` | string | – | ISO-8601 desired deadline. |
 | `Referrer` | string | – | Free-text source of the order. |
@@ -872,7 +873,8 @@ English ones.
 | 78 | Product text |
 | 79 | Internal memo |
 
-> The live list is `GET /api/v1/util/texttype`.
+> Sent on [Create an order](#create-an-order), where leaving it out gives the order `10`
+> (Website). The live list is `GET /api/v1/util/texttype`.
 
 ### Upload constants (`POST /api/v1/files/files`)
 
