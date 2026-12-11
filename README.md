@@ -426,7 +426,7 @@ the property name in PascalCase, exactly as
 | `/Deadline` | string | Supertext | Requested delivery date, ISO-8601 — see [Deadlines](#deadlines) below. |
 | `/DeliveryId` | int | Supertext | Delivery speed — see [`DeliveryId`](#deliveryid). |
 | `/IndustryId` | int | Supertext | Subject area. Valid ids: `GET /api/v1/util/industries`. |
-| `/TextTypeId` | int | Supertext | Text type. Valid ids: `GET /api/v1/util/texttype`. |
+| `/TextTypeId` | int | Supertext | Text type — see [`TextTypeId`](#texttypeid). |
 | `/TextStyleId` | int | Supertext | Writing style. Ids are product-specific — ask Supertext. |
 | `/Links` | array | Supertext | Reference links (`{ "Url", "Comment" }`) — see [Reference links](#reference-links-links). Replaces the **whole** list. |
 
@@ -817,6 +817,62 @@ An older service-type selector used by the **[quote](#get-a-quote)** endpoint
 
 > These ids can be **client-specific** — confirm the `ServiceTypeId` values available to
 > your account with Supertext.
+
+### `TextTypeId`
+
+The kind of text being translated. Ids are **not** contiguous; the titles below are the
+English ones.
+
+| Id | Text type |
+|----|-----------|
+| 1 | Advertisement |
+| 2 | Manual |
+| 3 | Letter |
+| 4 | Brochure |
+| 5 | Mailing |
+| 8 | Company profile |
+| 9 | Company newspaper |
+| 10 | Website |
+| 13 | Press release |
+| 15 | Advertorial |
+| 16 | Radio ad |
+| 19 | Other |
+| 20 | TV ad |
+| 22 | Banner |
+| 23 | Newsletter |
+| 25 | Specialist article |
+| 27 | Letter of application |
+| 28 | CV/Reference |
+| 32 | Slogan |
+| 38 | Documentation |
+| 42 | Presentation |
+| 43 | Speech |
+| 45 | Company report |
+| 46 | Blogpost |
+| 48 | Job advertisement |
+| 49 | Contract |
+| 55 | Software |
+| 58 | Financial report |
+| 59 | Correspondence |
+| 60 | Training material |
+| 61 | SEO |
+| 62 | Headlines |
+| 63 | GTC |
+| 64 | Social Media |
+| 65 | Job reference |
+| 69 | Certified translation |
+| 70 | Insurance policy |
+| 71 | Patent |
+| 72 | Packaging/Labelling |
+| 73 | App |
+| 74 | Medical report |
+| 75 | Research |
+| 76 | Subtitles |
+| 77 | Transcript |
+| 78 | Product text |
+| 79 | Internal memo |
+
+> The live list is `GET /api/v1/util/texttype`.
 
 ### Upload constants (`POST /api/v1/files/files`)
 
